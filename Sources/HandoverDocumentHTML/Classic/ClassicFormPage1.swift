@@ -55,7 +55,6 @@ public struct ClassicFormPage1: Component {
             [labelCell("通訊地址"), valueCell(joinAddress(model.communicationPostcode, model.communicationAddress), colspan: 5)],
             [labelCell("營業項目及產品"), valueCell(model.products, colspan: 5)],
             [labelCell("來　源"), cell(sourceBlock, class: "fieldValue", colspan: 5)],
-            [labelCell("指定簽證之會計師"), valueCell(model.designatedCpa, colspan: 5)],
             [labelCell("聯絡人"), cell(contactsBlock, class: "fieldValue", colspan: 5)],
         ]
     }
