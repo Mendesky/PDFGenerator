@@ -326,7 +326,6 @@ let classicPage1 = ClassicFormPage1.Model(
     products: "範例產品",
     source: "員工介紹（陳ＯＯ）",
     sourceDetail: "範例細節說明",
-    designatedCpa: "無",
     industryChoices: [("買賣", true), ("製造及其它", false), ("營建", false), ("專營投資", false)],
     costAnalysisChoices: [("要", false), ("依法", true)],
     filingChoices: [("簽證", false), ("所得額", false), ("查帳", false), ("書審", true)],

@@ -445,6 +445,14 @@ import Foundation
     #expect(lineIndex < detailIndex)
 }
 
+/// 業務上已經不能指定簽證會計師（OC ADR 2026-12-ac-designated-service-into-handover 決策 3）：舊版第 1 頁不再有「指定簽證之會計師」那一列。
+@Test func classicPage1HasNoDesignatedCpaRow() {
+    let html = ClassicFormPage1(model: .init(companyName: "範例股份有限公司")).render()
+    #expect(!html.contains("指定簽證之會計師"))
+    #expect(html.contains("營業項目及產品"))
+    #expect(html.contains("聯絡人"))
+}
+
 @Test func classicFormPage1OmitsSourceDetailLineWhenAbsent() {
     let page = ClassicFormPage1(model: .init(companyName: "範例股份有限公司", source: "客戶介紹（陳大文）"))
     let html = page.render()
