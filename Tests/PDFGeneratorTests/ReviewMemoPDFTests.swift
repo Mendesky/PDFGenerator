@@ -49,7 +49,7 @@ private func layoutReport(_ memo: ReviewMemo) throws -> LayoutReport {
 private let scenarios: [(String, ReviewMemo)] = [
     ("情境1", ReviewMemoFixtures.scenario1), ("情境2", ReviewMemoFixtures.scenario2), ("情境3", ReviewMemoFixtures.scenario3),
     ("情境4", ReviewMemoFixtures.scenario4), ("情境5", ReviewMemoFixtures.scenario5), ("情境6", ReviewMemoFixtures.scenario6),
-    ("集團情境2", ReviewMemoFixtures.group2), ("集團情境3", ReviewMemoFixtures.group3), ("集團情境4", ReviewMemoFixtures.group4),
+    ("集團情境1", ReviewMemoFixtures.group1), ("集團情境2", ReviewMemoFixtures.group2), ("集團情境3", ReviewMemoFixtures.group3), ("集團情境4", ReviewMemoFixtures.group4),
     ("集團情境5", ReviewMemoFixtures.group5), ("集團二選一", ReviewMemoFixtures.withoutTotals(ReviewMemoFixtures.group2)),
 ]
 

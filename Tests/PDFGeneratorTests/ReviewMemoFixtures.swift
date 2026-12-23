@@ -126,6 +126,29 @@ enum ReviewMemoFixtures {
 
     static let twoYears: [GroupCompanyRow.YearRow] = [.init(year: "114", revenue: .text("18,000,000")), .init(year: "115預估", revenue: .text("20,000,000"))]
 
+    /// 集團情境 1：兩家已設立、記帳稅簽財簽整理費。
+    static let group1 = ReviewMemo(
+        header: header(subject: .group(name: "宏遠精密股份有限公司等（2 家公司）")),
+        body: .group(GroupBody(
+            kind: .opening,
+            companies: [
+                groupCompany("1", "宏遠精密股份有限公司", years: twoYears, change: .text("11%"), standard: "234,000", quotes: [("163,800", "70%")]),
+                groupCompany("2", "宏遠投資股份有限公司", years: [.init(year: "114", revenue: .text("9,000,000")), .init(year: "115預估", revenue: .text("9,500,000"))],
+                             change: .text("6%"), standard: "155,000", quotes: [("108,500", "70%")]),
+            ],
+            total: groupCompany("", "合計", years: [.init(year: "114", revenue: .text("27,000,000")), .init(year: "115預估", revenue: .text("29,500,000"))],
+                                change: .text("9%"), standard: "389,000", quotes: [("272,300", "70%")]),
+            revenueStructure: RevenueStructure(
+                rows: [
+                    .init(label: "記帳＋扣繳＋結算(×14)", standard: .text("182,000"), quotes: [.text("127,400")]),
+                    .init(label: "稅簽", standard: .text("55,000"), quotes: [.text("38,500")]),
+                    .init(label: "財簽", standard: .text("140,000"), quotes: [.text("98,000")]),
+                    .init(label: "整理費", standard: .text("12,000"), quotes: [.text("8,400")]),
+                ],
+                total: .init(label: "合計", standard: .text("389,000"), quotes: [.text("272,300")])))),
+        reasons: ["序1：規劃報價低於最低標準；整理費低於標準", "序2：規劃報價低於最低標準"],
+        signature: .init(secondLevel: .handwritten, includesFirstLevel: false))
+
     /// 集團情境 2：一家已設立、一家嘉威新設立。
     static let group2 = ReviewMemo(
         header: header(subject: .group(name: "晨光貿易股份有限公司等（2 家公司）")),
