@@ -17,6 +17,7 @@ enum FeeTableSection {
 
     static func tables(_ table: FeeTable, arrangement: FeeTableArrangement) -> Markup.N {
         let serviceWidth = FeeTableLayout.serviceColumnWidthMM(for: table, arrangement: arrangement)
+        let totalWidth = FeeTableLayout.totalColumnWidthMM(for: table, arrangement: arrangement)
         let sections = table.sections
         let groups: [[Part]]
         switch arrangement {
@@ -26,14 +27,14 @@ enum FeeTableSection {
             let parts = sections.enumerated().map { Part(section: $1, isStandard: $0 == 0, hasRatio: true) }
             groups = stride(from: 0, to: parts.count, by: 2).map { Array(parts[$0..<min($0 + 2, parts.count)]) }
         }
-        return .group(groups.map { render($0, table: table, serviceWidth: serviceWidth) })
+        return .group(groups.map { render($0, table: table, serviceWidth: serviceWidth, totalWidth: totalWidth) })
     }
 
-    private static func render(_ parts: [Part], table: FeeTable, serviceWidth: Double) -> Markup.N {
+    private static func render(_ parts: [Part], table: FeeTable, serviceWidth: Double, totalWidth: Double) -> Markup.N {
         let columns = table.serviceColumns
         var widths = [FeeTableLayout.planNameColumnMM]
         for part in parts {
-            widths += Array(repeating: serviceWidth, count: columns.count) + [FeeTableLayout.totalColumnMM]
+            widths += Array(repeating: serviceWidth, count: columns.count) + [totalWidth]
             if part.hasRatio { widths.append(FeeTableLayout.ratioColumnMM) }
         }
         let tableWidth = widths.reduce(0, +)

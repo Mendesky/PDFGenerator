@@ -29,7 +29,7 @@ public struct ReviewMemoDocument: Renderable {
                 ReasonSection.block(memo.reasons),
             ]
         case .group(let body):
-            compact = false
+            compact = body.companies.count >= GroupSection.compactFromCompanyCount
             bodyNodes = [
                 HeaderSection.group(memo.header),
                 GroupSection.mainTable(body),

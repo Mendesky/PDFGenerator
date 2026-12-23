@@ -54,17 +54,30 @@ enum FeeTableLayout {
         return textWidthInEm(text) * emMM + cellChromeMM <= columnSpanWidthMM
     }
 
+    /// 合計欄寬度。一排固定 23mm（放不下就改兩排）；兩排時依最寬的合計加寬（例 8 位數），每排兩區同寬，上下才對齊。
+    static func totalColumnWidthMM(for table: FeeTable, arrangement: FeeTableArrangement) -> Double {
+        guard arrangement == .stacked else { return totalColumnMM }
+        let totals = table.sections.flatMap { section in section.rows.map(\.total) + (section.totals.map { [$0.total] } ?? []) }
+        let widest = totals.map { cell -> Double in
+            guard case .text(let value) = cell else { return 0 }
+            return textWidthInEm(value) * emMM + cellChromeMM
+        }.max() ?? 0
+        // 進位到 0.5mm，HTML 的欄寬好讀
+        return max(totalColumnMM, (widest * 2).rounded(.up) / 2)
+    }
+
     /// 一個服務欄的寬度：扣掉規劃名稱、合計、折數之後平分。
     static func serviceColumnWidthMM(for table: FeeTable, arrangement: FeeTableArrangement) -> Double {
         let serviceCount = Double(max(table.serviceColumns.count, 1))
+        let totalWidth = totalColumnWidthMM(for: table, arrangement: arrangement)
         switch arrangement {
         case .sideBySide:
             // 三區都有合計；前手與實際有折數，標準沒有
-            let fixed = planNameColumnMM + 3 * totalColumnMM + 2 * ratioColumnMM
+            let fixed = planNameColumnMM + 3 * totalWidth + 2 * ratioColumnMM
             return (contentWidthMM - fixed) / (3 * serviceCount)
         case .stacked:
             // 一排兩區，兩區都有合計與折數（標準區折數印「－」，上下才對齊）
-            let fixed = planNameColumnMM + 2 * (totalColumnMM + ratioColumnMM)
+            let fixed = planNameColumnMM + 2 * (totalWidth + ratioColumnMM)
             return (contentWidthMM - fixed) / (2 * serviceCount)
         }
     }

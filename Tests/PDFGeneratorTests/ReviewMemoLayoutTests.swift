@@ -93,3 +93,18 @@ private func openingTable(columns: [ServiceColumn], standard: [[Cell]], standard
 
     #expect(FeeTableLayout.arrangement(for: table) == .stacked)
 }
+
+@Test func stackedTotalColumnWidensToFitTheWidestTotal() {
+    // 兩排時合計欄依最寬的合計加寬：「15,804,102」10 個半形字 ≈ 24.7mm＋內距，超過固定的 23mm
+    let table = openingTable(
+        columns: [.accounting, .taxAudit, .financialAudit, .reformFee],
+        standard: [[.text("88,000"), .text("1,234,567"), .text("2,345,678"), .text("456,789")]], standardTotals: ["15,804,102"],
+        actual: [[.text("66,000"), .text("1,111,111"), .text("1,999,999"), .text("399,999")]], actualTotals: ["2,600,000"])
+
+    let total = FeeTableLayout.totalColumnWidthMM(for: table, arrangement: .stacked)
+    #expect(FeeTableLayout.fits(.text("15,804,102"), columnSpanWidthMM: total))
+    #expect(FeeTableLayout.totalColumnWidthMM(for: table, arrangement: .sideBySide) == FeeTableLayout.totalColumnMM)
+    // 服務欄從剩下的寬度平分
+    let service = FeeTableLayout.serviceColumnWidthMM(for: table, arrangement: .stacked)
+    #expect(abs(FeeTableLayout.planNameColumnMM + 2 * (4 * service + total + FeeTableLayout.ratioColumnMM) - FeeTableLayout.contentWidthMM) < 0.01)
+}

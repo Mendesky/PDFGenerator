@@ -18,11 +18,12 @@ enum ReviewMemoStylesheet {
 
     static let css = """
     @page { size: A4 landscape; margin: 4mm 5mm; }
-    .review-memo { font-family: 華康標楷體, 標楷體-繁, 標楷體; font-size: 14pt; color: #000; line-height: 1.2; }
+    .review-memo { font-family: 華康標楷體, 標楷體-繁, 標楷體; font-size: 14pt; color: #000; line-height: 1.15; }
     .review-memo .rm-title { font-family: \(boldFontFamily); font-weight: normal; font-size: 20pt; text-align: center; margin: 0 0 1mm 0; }
     .review-memo table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0 0 1.5mm 0; }
     .review-memo th, .review-memo td { border: 0.5pt solid #000; padding: 0 0.5mm; vertical-align: middle; text-align: center; }
     .review-memo th { font-family: \(boldFontFamily); font-weight: normal; background: #e6e6e6; }
+    .review-memo tr { break-inside: avoid; page-break-inside: avoid; }
     .review-memo thead tr:last-child th { border-bottom: 1.2pt solid #000; }
     .review-memo .rm-b { font-family: \(boldFontFamily); font-weight: normal; }
     .review-memo .rm-num { text-align: right; white-space: nowrap; }

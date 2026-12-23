@@ -162,7 +162,7 @@ private func occurrences(of needle: String, in text: String) -> Int {
 
     #expect(appearsInOrder(["申請人", "部門主管", "第二級審核(分所CPA/協理)"], in: texts))
     #expect(!texts.contains("第一級審核(所長/副所長)"))
-    #expect(texts.filter { $0 == "□ 核准 □ 退回 □ 修正後再送" }.count == 2)
+    #expect(texts.filter { $0 == SignatureSection.checkboxes }.count == 2)
     #expect(texts.filter { $0 == "日期：　　年　　月　　日" }.count == 3)
     #expect(texts.contains("審核意見："))
 }
@@ -171,7 +171,7 @@ private func occurrences(of needle: String, in text: String) -> Int {
     let texts = cellTexts(html(render(ReviewMemoFixtures.scenario4), from: "rm-signoff"))
 
     #expect(appearsInOrder(["申請人", "部門主管", "第二級審核(分所CPA/協理)", "第一級審核(所長/副所長)"], in: texts))
-    #expect(appearsInOrder(["□ 核准 □ 退回 □ 修正後再送", "■ 核准 □ 退回 □ 修正後再送", "□ 核准 □ 退回 □ 修正後再送"], in: texts))
+    #expect(appearsInOrder([SignatureSection.checkboxes, SignatureSection.approvedCheckboxes, SignatureSection.checkboxes], in: texts))
     #expect(texts.contains("林小華（系統簽核）\n同意原因：長期配合客戶"))
     #expect(texts.contains("日期：115 年 12 月 11 日"))
 }
@@ -192,7 +192,7 @@ private func occurrences(of needle: String, in text: String) -> Int {
 
     #expect(texts.contains("（申請人具二級權限，免二級審核）"))
     // 勾選列：部門主管、第一級各一；日期列：申請人、部門主管、第一級各一
-    #expect(texts.filter { $0.hasPrefix("□ 核准") }.count == 2)
+    #expect(texts.filter { $0 == SignatureSection.checkboxes }.count == 2)
     #expect(texts.filter { $0 == "日期：　　年　　月　　日" }.count == 3)
 }
 

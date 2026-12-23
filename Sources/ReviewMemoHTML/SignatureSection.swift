@@ -8,8 +8,10 @@
 //
 
 enum SignatureSection {
-    static let checkboxes = "□ 核准 □ 退回 □ 修正後再送"
-    static let approvedCheckboxes = "■ 核准 □ 退回 □ 修正後再送"
+    /// 方框與字之間不空格：四欄時每欄約 71.75mm，「□ 核准 □ 退回 □ 修正後再送」（14.5em ≈ 71.6mm＋內距）會折行，
+    /// 拿掉三個空格後 13em ≈ 64.2mm 一行放得下（2026-12-23）。
+    static let checkboxes = "□核准 □退回 □修正後再送"
+    static let approvedCheckboxes = "■核准 □退回 □修正後再送"
     static let blankDate = "日期：　　年　　月　　日"
     static let footer = "單位：元。空白格由客服手寫。合計、折數為系統的規劃合計。未經權限簽核通過者不得報價。"
 

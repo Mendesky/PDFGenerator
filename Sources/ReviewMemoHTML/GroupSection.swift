@@ -11,6 +11,8 @@ enum GroupSection {
     /// 收入結構比較第一欄：「記帳＋扣繳＋結算(×14)」11em ≈ 54.3mm，加內距一行放得下（2026-12-23 集團成交版加寬）。
     static let structureLabelColumnMM = 57.0
     static let splitGapMM = 4.0
+    /// 主表佔的列多（3 家以上，每家兩個年度）時，簽核區改用緊湊高度，一般案件才能維持一頁（規格 14.4：集團 4 家以內一頁）。
+    static let compactFromCompanyCount = 3
 
     // MARK: 主表
 
@@ -23,7 +25,7 @@ enum GroupSection {
             + ["判定", "審核\n層級"]
         let widths: [Double] = isDealClose
             ? [8, 28, 29, 20, 27, 13, 25, 20, 12, 25, 12, 25, 12, 14, 17]
-            : [8, 35, 29, 20, 28, 14, 26, 26, 12, 26, 12, 18, 16, 17]
+            : [8, 33, 29, 20, 28, 14, 26, 22, 12, 26, 12, 16, 24, 17]
 
         var rows = body.companies.flatMap { companyRows($0, isDealClose: isDealClose, isTotal: false) }
         if let total = body.total {
