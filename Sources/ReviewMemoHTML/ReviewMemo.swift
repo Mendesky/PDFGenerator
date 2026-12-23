@@ -157,7 +157,7 @@ public enum ServiceColumn: Equatable, Sendable, CaseIterable {
 
     var title: String {
         switch self {
-        case .accounting: "記帳(單月)"
+        case .accounting: "記帳\n(單月)"
         case .taxAudit: "稅簽"
         case .financialAudit: "財簽"
         case .reformFee: "整理費"
