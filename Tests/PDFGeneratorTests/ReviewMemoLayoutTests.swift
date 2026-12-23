@@ -108,3 +108,36 @@ private func openingTable(columns: [ServiceColumn], standard: [[Cell]], standard
     let service = FeeTableLayout.serviceColumnWidthMM(for: table, arrangement: .stacked)
     #expect(abs(FeeTableLayout.planNameColumnMM + 2 * (4 * service + total + FeeTableLayout.ratioColumnMM) - FeeTableLayout.contentWidthMM) < 0.01)
 }
+
+// MARK: 表頭不在詞中間斷行
+
+/// 表頭的每一行都要放得進欄寬；放不下時 weasyprint 會在詞中間硬斷（2026-12-23 真實案件印出「有無成／本」）。
+/// 換行位置一律由表頭字串裡的 `\n` 決定。資本額、變動兩欄的字由 OC 給（如「資產變動」在 14mm 會斷成兩字兩字），不在此檢查。
+private func unfitHeaderLines(_ columns: [(header: String, widthMM: Double)]) -> [String] {
+    columns.flatMap { column in
+        column.header.split(separator: "\n").map(String.init).filter {
+            FeeTableLayout.textWidthInEm($0) * FeeTableLayout.emMM + FeeTableLayout.cellChromeMM > column.widthMM
+        }
+    }
+}
+
+@Test func companyTableHeadersFitTheirColumns() {
+    let widths = CompanySection.columnWidthsMM
+    let leading = Array(zip(CompanySection.leadingHeaders, widths))
+    let evidence = Array(zip(CompanySection.evidenceHeaders, widths.suffix(CompanySection.evidenceHeaders.count)))
+    #expect(unfitHeaderLines(leading + evidence) == [])
+}
+
+@Test(arguments: [false, true])
+func groupMainTableHeadersFitTheirColumns(isDealClose: Bool) {
+    #expect(unfitHeaderLines(GroupSection.mainColumns(isDealClose: isDealClose)) == [])
+}
+
+@Test(arguments: [false, true])
+func groupMainTableSpansTheContentWidth(isDealClose: Bool) {
+    #expect(GroupSection.mainColumns(isDealClose: isDealClose).map(\.widthMM).reduce(0, +) == FeeTableLayout.contentWidthMM)
+}
+
+@Test func companyTableSpansTheContentWidth() {
+    #expect(CompanySection.columnWidthsMM.reduce(0, +) == FeeTableLayout.contentWidthMM)
+}

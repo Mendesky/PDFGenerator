@@ -59,7 +59,7 @@ private func occurrences(of needle: String, in text: String) -> Int {
 @Test func establishedCompanyHasTwoYearRowsWithCapitalAndEvidenceOnFirst() {
     let texts = cellTexts(html(render(ReviewMemoFixtures.scenario2), from: "rm-company", until: "rm-fees"))
 
-    #expect(appearsInOrder(["公司名稱", "行業別\n申報/有無成本", "年度", "營收", "營收\n變動", "資產總額", "資產變動"], in: texts))
+    #expect(appearsInOrder(["公司名稱", "行業別\n申報/\n有無成本", "年度", "營收", "營收\n變動", "資產總額", "資產變動"], in: texts))
     #expect(appearsInOrder(["銷項", "零稅率", "進項", "小計", "變動", "長投／\n投資抵減"], in: texts))
     #expect(appearsInOrder(["宏遠精密股份有限公司\n53812476", "製造業\n查帳/有成本", "114", "18,000,000", "11%", "42,000,000"], in: texts))
     #expect(appearsInOrder(["300 – 500", "115預估", "20,000,000"], in: texts))

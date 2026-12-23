@@ -23,7 +23,7 @@ private func render(_ memo: ReviewMemo) -> String { ReviewMemoDocument(memo: mem
 @Test func groupMainTableColumnsForOpening() {
     let texts = cellTexts(html(render(ReviewMemoFixtures.group2), from: "rm-group", until: "rm-reasons"))
 
-    #expect(appearsInOrder(["序", "公司名稱", "行業別\n申報/有無成本", "年度", "營收", "營收\n變動", "全年標準\n公費", "前手或目前\n全年公費",
+    #expect(appearsInOrder(["序", "公司名稱", "行業別\n申報/\n有無成本", "年度", "營收", "營收\n變動", "全年標準\n公費", "前手或目前\n全年公費",
                             "前手\n折數", "報價後\n全年公費", "報價\n折數", "調整增減\n金額", "判定", "審核\n層級"], in: texts))
 }
 
