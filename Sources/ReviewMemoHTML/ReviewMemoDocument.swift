@@ -86,11 +86,12 @@ enum Markup {
     }
 
     /// 一格資料；被合併掉的欄（`.spanned`）回 nil。`bold` 用在合計欄。
-    static func td(_ cell: Cell, bold: Bool = false, rowspan: Int = 1) -> N? {
+    /// `centered`：百分比這類置中的值（營收變動）；預設金額靠右。
+    static func td(_ cell: Cell, bold: Bool = false, centered: Bool = false, rowspan: Int = 1) -> N? {
         let weight = bold ? " rm-b" : ""
         switch cell {
         case .text(let value):
-            return td(value, class: "rm-num" + weight, rowspan: rowspan)
+            return td(value, class: (centered ? "rm-nowrap" : "rm-num") + weight, rowspan: rowspan)
         case .notApplicable:
             return td("－", rowspan: rowspan)
         case .blank:
@@ -98,7 +99,8 @@ enum Markup {
         case .merged(let amount, let note, let span):
             var content: [N] = [el("span", class: "rm-nowrap", [.text(amount)])]
             if let note { content += [.selfClosedElement(named: "br"), .text(note)] }
-            return Markup.cell("td", content, class: "rm-num" + weight, colspan: span, rowspan: rowspan)
+            // 合報格置中：靠右會看起來像最後一個服務的金額
+            return Markup.cell("td", content, class: "rm-merged" + weight, colspan: span, rowspan: rowspan)
         case .spanned:
             return nil
         case .absorbed(let serviceName):

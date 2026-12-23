@@ -37,7 +37,7 @@ enum HeaderSection {
         case .company(let establishmentStatus): name = establishmentStatus
         }
         let first = Markup.el("table", class: "rm-header", [
-            Markup.colgroup([22, 79, 16, 22, 18, 22, 22, 30, 24, 32]),
+            Markup.colgroup([22, 87, 16, 22, 18, 22, 22, 30, 24, 24]),
             Markup.el("tbody", [Markup.el("tr", [
                 Markup.th("集團"), Markup.td(name), Markup.th("所別"), Markup.td(header.firm),
                 Markup.th("申請人"), Markup.td(header.applicant), Markup.th("申請日期"), Markup.td(header.appliedOn),

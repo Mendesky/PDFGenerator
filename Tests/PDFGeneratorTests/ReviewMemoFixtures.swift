@@ -100,6 +100,76 @@ enum ReviewMemoFixtures {
         reasons: ["規劃報價低於最低標準；整理費低於標準"],
         signature: .init(secondLevel: .handwritten, includesFirstLevel: false))
 
+    /// 情境 5：單家成交、成交價低於立案。
+    static let scenario5 = ReviewMemo(
+        header: header(verdict: "成交降價", kind: "成交審核"),
+        body: .single(.init(
+            company: establishedCompany,
+            fees: FeeTable(kind: .dealClose, serviceColumns: [.accounting, .taxAudit, .financialAudit], planNames: ["標準規劃"], sections: [
+                .init(title: "標準公費", rows: [.init(services: [.text("8,000"), .text("30,000"), .text("80,000")], total: .text("222,000"), ratio: nil)],
+                      totals: nil, months: .text("14 個月")),
+                .init(title: "前手／目前公費", rows: [previous([.blank, .blank, .blank])], totals: nil, months: .text("　　個月")),
+                .init(title: "立案報價", rows: [.init(services: [.text("5,500"), .text("22,000"), .text("58,000")], total: .text("157,000"), ratio: .text("71%"))],
+                      totals: nil, months: .text("14 個月")),
+                .init(title: "成交報價", rows: [.init(services: [.text("5,000"), .text("20,000"), .text("52,000")], total: .text("142,000"), ratio: .text("64%"))],
+                      totals: nil, months: .text("14 個月")),
+            ]))),
+        reasons: ["成交酬金低於立案金額"],
+        signature: .init(secondLevel: .handwritten, includesFirstLevel: false))
+
+    static func groupCompany(_ sequence: String, _ name: String, years: [GroupCompanyRow.YearRow], change: Cell,
+                             standard: String, quotes: [(String, String)], level: String = "第二級") -> GroupCompanyRow {
+        GroupCompanyRow(sequence: sequence, name: name, industry: "製造業", filing: "查帳/有成本", years: years, revenueChange: change,
+                        standardTotal: .text(standard), quotes: quotes.map { .init(total: .text($0.0), ratio: .text($0.1)) },
+                        verdict: "低於底價", reviewLevel: level)
+    }
+
+    static let twoYears: [GroupCompanyRow.YearRow] = [.init(year: "114", revenue: .text("18,000,000")), .init(year: "115預估", revenue: .text("20,000,000"))]
+
+    /// 集團情境 2：一家已設立、一家嘉威新設立。
+    static let group2 = ReviewMemo(
+        header: header(subject: .group(name: "晨光貿易股份有限公司等（2 家公司）")),
+        body: .group(GroupBody(
+            kind: .opening,
+            companies: [
+                groupCompany("1", "晨光貿易股份有限公司", years: twoYears, change: .text("11%"), standard: "84,000", quotes: [("58,800", "70%")]),
+                groupCompany("2", "晨光創意有限公司（嘉威新設立）", years: [.init(year: "115預估", revenue: .text("3,600,000"))], change: .blank,
+                             standard: "42,000", quotes: [("29,400", "70%")]),
+            ],
+            total: groupCompany("", "合計", years: [.init(year: "114", revenue: .text("18,000,000")), .init(year: "115預估", revenue: .text("23,600,000"))],
+                                change: .notApplicable, standard: "126,000", quotes: [("88,200", "70%")]),
+            revenueStructure: RevenueStructure(
+                rows: [
+                    .init(label: "記帳＋扣繳＋結算(×14)", standard: .text("126,000"), quotes: [.text("88,200")]),
+                    .init(label: "稅簽", standard: .notApplicable, quotes: [.notApplicable]),
+                    .init(label: "財簽", standard: .notApplicable, quotes: [.notApplicable]),
+                ],
+                total: .init(label: "合計", standard: .text("126,000"), quotes: [.text("88,200")])))),
+        reasons: ["序1：規劃報價低於最低標準", "序2：規劃報價低於最低標準"],
+        signature: .init(secondLevel: .handwritten, includesFirstLevel: false))
+
+    /// 集團情境 5：成交。
+    static let group5 = ReviewMemo(
+        header: header(subject: .group(name: "宏遠精密股份有限公司等（2 家公司）"), verdict: "成交降價", kind: "成交審核"),
+        body: .group(GroupBody(
+            kind: .dealClose,
+            companies: [
+                groupCompany("1", "宏遠精密股份有限公司", years: twoYears, change: .text("11%"), standard: "222,000", quotes: [("157,000", "71%"), ("142,000", "64%")]),
+                groupCompany("2", "宏遠投資股份有限公司", years: twoYears, change: .text("11%"), standard: "155,000", quotes: [("110,000", "71%"), ("100,000", "65%")]),
+            ],
+            total: groupCompany("", "合計", years: twoYears, change: .text("11%"), standard: "377,000", quotes: [("267,000", "71%"), ("242,000", "64%")]),
+            revenueStructure: RevenueStructure(
+                rows: [.init(label: "記帳＋扣繳＋結算(×14)", standard: .text("182,000"), quotes: [.text("127,400"), .text("115,000")])],
+                total: .init(label: "合計", standard: .text("377,000"), quotes: [.text("267,000"), .text("242,000")])))),
+        reasons: ["序1：成交酬金低於立案金額"],
+        signature: .init(secondLevel: .handwritten, includesFirstLevel: false))
+
+    static func withoutTotals(_ memo: ReviewMemo) -> ReviewMemo {
+        guard case .group(let body) = memo.body else { return memo }
+        return ReviewMemo(header: memo.header, body: .group(GroupBody(kind: body.kind, companies: body.companies, total: nil, revenueStructure: nil)),
+                          reasons: memo.reasons, signature: memo.signature)
+    }
+
     static func replacingSignature(_ memo: ReviewMemo, _ signature: Signature) -> ReviewMemo {
         ReviewMemo(header: memo.header, body: memo.body, reasons: memo.reasons, signature: signature)
     }

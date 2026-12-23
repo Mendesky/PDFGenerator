@@ -27,7 +27,7 @@ enum CompanySection {
             }
             cells.append(Markup.td(year.year))
             cells += [Markup.td(year.revenue)].compactMap { $0 }
-            if index == 0 { cells += [Markup.td(company.revenueChange, rowspan: span)].compactMap { $0 } }
+            if index == 0 { cells += [Markup.td(company.revenueChange, centered: true, rowspan: span)].compactMap { $0 } }
             cells += [Markup.td(year.capital)].compactMap { $0 }
             if index == 0 { cells.append(Markup.td("", rowspan: span)) }   // 資產變動：手寫
             cells += [Markup.td(""), Markup.td("")]                          // 銷項、零稅率：手寫
@@ -37,7 +37,7 @@ enum CompanySection {
             return Markup.el("tr", cells)
         }
         return Markup.el("table", class: "rm-company", [
-            Markup.colgroup([30, 30, 20, 30, 15, 32, 14, 18, 18, 31, 18, 13, 18]),
+            Markup.colgroup([30, 30, 20, 27, 15, 32, 14, 18, 18, 31, 18, 13, 21]),
             header,
             Markup.el("tbody", rows),
         ])
