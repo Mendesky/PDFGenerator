@@ -47,7 +47,7 @@ enum HeaderSection {
         let second = Markup.el("table", class: "rm-header", [
             Markup.colgroup([34, 30, 24, 88, 24, 30, 24, 33]),
             Markup.el("tbody", [Markup.el("tr", [
-                Markup.th("本案審核層級"), Markup.td(header.reviewLevel, class: "rm-b rm-level"),
+                Markup.th("本案審核層級"), Markup.td(header.reviewLevel, class: "rm-level"),
                 Markup.th("核決人員"), Markup.td(header.approver),
                 Markup.th("審核類型"), Markup.td(header.reviewKind),
                 Markup.th("送審編號"), Markup.td(header.submissionCode),

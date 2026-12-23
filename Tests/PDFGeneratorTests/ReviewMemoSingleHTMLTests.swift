@@ -210,3 +210,17 @@ private func occurrences(of needle: String, in text: String) -> Int {
 
     #expect(render(memo).contains("A&lt;B &amp; C"))
 }
+
+// MARK: - 字重（2026-12-23 使用者：全份一般字重）
+
+/// 全份用一般字重的標楷體-繁：不用特粗楷體、不用 <b>（會套到共用的 `b {}` 規則）、font-weight 不大於 400。
+/// 欄名、表頭、合計列靠 #e6e6e6 底色與框線區分。
+@Test(arguments: [ReviewMemoFixtures.scenario2, ReviewMemoFixtures.scenario5, ReviewMemoFixtures.group2, ReviewMemoFixtures.group5])
+func everythingUsesRegularWeight(memo: ReviewMemo) {
+    let page = render(memo)
+    let weights = page.matches(of: #/font-weight:\s*([a-z0-9]+)/#).map { String($0.output.1) }
+
+    #expect(!page.contains("特粗楷體"))
+    #expect(!page.contains("<b>") && !page.contains("<b "))
+    #expect(weights.allSatisfy { $0 == "normal" || (Int($0) ?? 999) <= 400 })
+}

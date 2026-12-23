@@ -51,11 +51,11 @@ enum FeeTableSection {
         ])
 
         var rows: [Markup.N] = table.planNames.enumerated().map { index, name in
-            Markup.el("tr", [Markup.td(name, class: "rm-b")] + parts.flatMap { part -> [Markup.N] in
+            Markup.el("tr", [Markup.td(name)] + parts.flatMap { part -> [Markup.N] in
                 guard index < part.section.rows.count else { return blankCells(part, columnCount: columns.count) }
                 let row = part.section.rows[index]
                 return row.services.compactMap { Markup.td($0) }
-                    + [Markup.td(row.total, bold: true)].compactMap { $0 }
+                    + [Markup.td(row.total)].compactMap { $0 }
                     + ratioCell(row.ratio, part: part)
             })
         }
@@ -64,13 +64,13 @@ enum FeeTableSection {
             rows.append(Markup.el("tr", class: "rm-total", [Markup.th("合計")] + parts.flatMap { part -> [Markup.N] in
                 let totals = part.section.totals
                 return Array(repeating: Markup.td(""), count: columns.count)
-                    + [Markup.td(totals?.total ?? .blank, bold: true)].compactMap { $0 }
+                    + [Markup.td(totals?.total ?? .blank)].compactMap { $0 }
                     + ratioCell(totals?.ratio, part: part)
             }))
         }
 
         if parts.allSatisfy({ $0.section.months != nil }) {
-            rows.append(Markup.el("tr", [Markup.td("收費月份", class: "rm-b")] + parts.map { part in
+            rows.append(Markup.el("tr", [Markup.td("收費月份")] + parts.map { part in
                 let span = columns.count + 1 + (part.hasRatio ? 1 : 0)
                 switch part.section.months {
                 case .text(let value)?: return Markup.td(value, class: "rm-left", colspan: span)

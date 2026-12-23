@@ -54,13 +54,13 @@ enum GroupSection {
                 }
             }
             cells.append(Markup.td(year.year))
-            cells += [Markup.td(year.revenue, bold: isTotal)].compactMap { $0 }
+            cells += [Markup.td(year.revenue)].compactMap { $0 }
             if index == 0 {
-                cells += [Markup.td(company.revenueChange, bold: isTotal, centered: true, rowspan: span)].compactMap { $0 }
-                cells += [Markup.td(company.standardTotal, bold: isTotal, rowspan: span)].compactMap { $0 }
+                cells += [Markup.td(company.revenueChange, centered: true, rowspan: span)].compactMap { $0 }
+                cells += [Markup.td(company.standardTotal, rowspan: span)].compactMap { $0 }
                 cells += [Markup.td("", rowspan: span), Markup.td("", rowspan: span)]   // 前手或目前、前手折數：手寫
                 for quote in company.quotes {
-                    cells += [Markup.td(quote.total, bold: isTotal, rowspan: span), Markup.td(quote.ratio, bold: isTotal, rowspan: span)].compactMap { $0 }
+                    cells += [Markup.td(quote.total, rowspan: span), Markup.td(quote.ratio, rowspan: span)].compactMap { $0 }
                 }
                 if !isDealClose { cells.append(Markup.td("", rowspan: span)) }          // 調整增減金額：手寫
                 cells += [Markup.td(company.verdict, rowspan: span), Markup.td(company.reviewLevel, rowspan: span)]
@@ -82,9 +82,9 @@ enum GroupSection {
 
         func row(_ row: RevenueStructure.Row, isTotal: Bool) -> Markup.N {
             var cells: [Markup.N] = [isTotal ? Markup.th("合計") : Markup.td(row.label, class: "rm-left rm-nowrap")]
-            cells += [Markup.td(row.standard, bold: isTotal)].compactMap { $0 }
+            cells += [Markup.td(row.standard)].compactMap { $0 }
             cells.append(Markup.td(""))                                   // 目前：手寫
-            cells += row.quotes.compactMap { Markup.td($0, bold: isTotal) }
+            cells += row.quotes.compactMap { Markup.td($0) }
             cells += [Markup.td(""), Markup.td("")]                       // 差額、變動：手寫
             return Markup.el("tr", class: isTotal ? "rm-total" : nil, cells)
         }

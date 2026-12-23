@@ -30,10 +30,10 @@ enum FeeTableLayout {
 
     /// 一段字在 14pt 下的寬度（em）。
     ///
-    /// 字寬常數的量法（2026-12-23，weasyprint 66，字型是 OC Dockerfile 下載的「標楷體-繁.ttc」與粗體用的「特粗楷體.TTC」）：
+    /// 字寬常數的量法（2026-12-23，weasyprint 66，字型是 OC Dockerfile 下載的「標楷體-繁.ttc」，一般字重；審核單全份不用粗體）：
     /// 以 14pt 排出 100 個同一個字的 `<span style="white-space: pre">`，讀 weasyprint 版面盒子的寬度除以 100，
-    /// 並確認產出的 PDF 嵌入的字型就是這兩個（不是退回別的字型）。結果兩個字型都一樣：
-    /// 半形數字、逗號、`%`、空白是 0.5em，中文、全形符號、「–」是 1em。
+    /// 並確認產出的 PDF 嵌入的字型就是標楷體（不是退回別的字型）。
+    /// 結果：半形數字、逗號、`%`、空白是 0.5em，中文、全形符號、「–」是 1em。
     /// 只用來決定一排或兩排；實際有沒有放進格子，由 PDF 的壓線與疊字檢查（`ReviewMemoPDFTests`）把關。
     static func textWidthInEm(_ text: String) -> Double {
         text.unicodeScalars.reduce(0) { width, scalar in
