@@ -12,7 +12,7 @@ let package = Package(
         // Products define the executables and libraries a package produces, making them visible to other packages.
         .library(
             name: "PDFGenerator",
-            targets: ["PDFGenerator", "QuotationHTML", "HandoverDocumentHTML", "PDFToImage"]),
+            targets: ["PDFGenerator", "QuotationHTML", "HandoverDocumentHTML", "PDFToImage", "ReviewMemoHTML"]),
     ],
     dependencies: [
         .package(url: "https://github.com/SwiftPackageIndex/Plot.git", from: "0.14.0"),
@@ -56,9 +56,15 @@ let package = Package(
             resources: [
                 .copy("Resources/header_logo.png")
             ]),
+        // 報價或調整公費審核單（A4 橫式）。只新增：不依賴、也不改其他範本（2026-12-23）
+        .target(
+            name: "ReviewMemoHTML",
+            dependencies: [
+                .product(name: "Plot", package: "plot")
+            ]),
         .testTarget(
             name: "PDFGeneratorTests",
-            dependencies: ["QuotationHTML", "HandoverDocumentHTML", "PDFGenerator"]
+            dependencies: ["QuotationHTML", "HandoverDocumentHTML", "PDFGenerator", "ReviewMemoHTML"]
         ),
         .target(
             name: "PDFGenerator",

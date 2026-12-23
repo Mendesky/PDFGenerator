@@ -1,0 +1,95 @@
+import Testing
+@testable import ReviewMemoHTML
+
+// 審核單公費表一排或兩排（規格第 10 節）：一排放不下時實際報價換到下一排，字級維持 14pt。
+
+private func row(_ services: [Cell], total: String, ratio: String? = nil) -> FeeSection.Row {
+    .init(services: services, total: .text(total), ratio: ratio.map { .text($0) })
+}
+
+private func previousRow(_ count: Int) -> FeeSection.Row {
+    .init(services: Array(repeating: .blank, count: count), total: .blank, ratio: .blank)
+}
+
+/// 立案公費表：標準｜前手／目前｜實際，一個規劃一列。
+private func openingTable(columns: [ServiceColumn], standard: [[Cell]], standardTotals: [String], actual: [[Cell]], actualTotals: [String]) -> FeeTable {
+    let names = standard.indices.map { "規劃\($0 + 1)" }
+    return FeeTable(kind: .opening, serviceColumns: columns, planNames: names, sections: [
+        .init(title: "標準公費", rows: zip(standard, standardTotals).map { row($0, total: $1) }, totals: nil, months: .text("14 個月")),
+        .init(title: "前手／目前公費", rows: standard.map { _ in previousRow(columns.count) }, totals: nil, months: .blank),
+        .init(title: "實際報價", rows: zip(actual, actualTotals).map { row($0, total: $1, ratio: "70%") }, totals: nil, months: .text("14 個月")),
+    ])
+}
+
+@Test func asciiIsHalfWidthAndCjkIsFullWidth() {
+    // 標楷體-繁、特粗楷體 14pt 實測（量法見 FeeTableLayout.swift）
+    #expect(FeeTableLayout.textWidthInEm("1,234,567") == 4.5)
+    #expect(FeeTableLayout.textWidthInEm("70%") == 1.5)
+    #expect(FeeTableLayout.textWidthInEm("併入記帳") == 4)
+}
+
+@Test func sideBySideWhenAllAmountsFit() {
+    // 樣張情境 1：新設立、只有記帳
+    let table = openingTable(
+        columns: [.accounting, .taxAudit, .financialAudit],
+        standard: [[.text("3,000"), .notApplicable, .notApplicable]], standardTotals: ["42,000"],
+        actual: [[.text("2,100"), .notApplicable, .notApplicable]], actualTotals: ["29,400"])
+
+    #expect(FeeTableLayout.arrangement(for: table) == .sideBySide)
+}
+
+@Test func stackedWhenReformFeeAndSixDigitServiceAmount() {
+    // 樣張情境 6：有整理費（四個服務欄，每欄約 14mm）＋ 6 位數 → 放不下
+    let table = openingTable(
+        columns: [.accounting, .taxAudit, .financialAudit, .reformFee],
+        standard: [[.text("8,000"), .text("30,000"), .text("120,000"), .text("12,000")]], standardTotals: ["274,000"],
+        actual: [[.text("5,600"), .text("21,000"), .text("84,000"), .text("6,000")]], actualTotals: ["189,400"])
+
+    #expect(FeeTableLayout.arrangement(for: table) == .stacked)
+}
+
+@Test func stackedWhenSevenDigitServiceAmountWithThreeServices() {
+    let table = openingTable(
+        columns: [.accounting, .taxAudit, .financialAudit],
+        standard: [[.notApplicable, .notApplicable, .text("1,200,000")]], standardTotals: ["1,200,000"],
+        actual: [[.notApplicable, .notApplicable, .text("840,000")]], actualTotals: ["840,000"])
+
+    #expect(FeeTableLayout.arrangement(for: table) == .stacked)
+}
+
+@Test func stackedWhenTotalDoesNotFitTotalColumn() {
+    // 合計欄 23mm：9 個半形字（4.5em ≈ 22.2mm）加內距就超過
+    let table = openingTable(
+        columns: [.accounting, .taxAudit, .financialAudit],
+        standard: [[.text("80,000"), .text("90,000"), .text("99,000")]], standardTotals: ["1,309,000"],
+        actual: [[.text("56,000"), .text("63,000"), .text("69,000")]], actualTotals: ["916,000"])
+
+    #expect(FeeTableLayout.arrangement(for: table) == .stacked)
+}
+
+@Test func mergedCellMeasuresAmountLineOnly() {
+    // 不相鄰的合報：記帳欄印組合價，下一行註「（含財簽）」（5em，比一欄寬）。註記會換行，不算進寬度。
+    let table = openingTable(
+        columns: [.accounting, .taxAudit, .financialAudit],
+        standard: [[.text("8,000"), .text("30,000"), .text("80,000")]], standardTotals: ["222,000"],
+        actual: [[.merged(amount: "6,000", note: "（含財簽）", span: 1), .text("21,000"), .absorbed(intoServiceName: "記帳")]], actualTotals: ["105,000"])
+
+    #expect(FeeTableLayout.arrangement(for: table) == .sideBySide)
+}
+
+@Test func mergedCellWidthSpansItsColumns() {
+    // 合報跨兩欄：6 位數放得下兩欄、放不下一欄
+    let merged = openingTable(
+        columns: [.accounting, .taxAudit, .financialAudit, .reformFee],
+        standard: [[.text("8,000"), .text("30,000"), .text("80,000"), .text("12,000")]], standardTotals: ["234,000"],
+        actual: [[.merged(amount: "99,000", note: nil, span: 2), .spanned, .text("58,000"), .text("6,000")]], actualTotals: ["163,000"])
+
+    #expect(FeeTableLayout.fits(merged.sections[2].rows[0].services[0], columnSpanWidthMM: FeeTableLayout.serviceColumnWidthMM(for: merged, arrangement: .sideBySide) * 2))
+    #expect(!FeeTableLayout.fits(.text("999,000"), columnSpanWidthMM: FeeTableLayout.serviceColumnWidthMM(for: merged, arrangement: .sideBySide)))
+}
+
+@Test func dealCloseIsAlwaysStacked() {
+    let table = FeeTable(kind: .dealClose, serviceColumns: [.accounting], planNames: ["標準規劃"], sections: [])
+
+    #expect(FeeTableLayout.arrangement(for: table) == .stacked)
+}
