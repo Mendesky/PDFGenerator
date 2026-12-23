@@ -12,4 +12,10 @@ enum ReasonSection {
             Markup.el("div", class: "rm-box", reasons.map { Markup.el("div", [.text($0)]) }),
         ])
     }
+
+    /// 表格下方的註記；沒有註記不輸出。
+    static func notes(_ notes: [String]) -> Markup.N {
+        guard !notes.isEmpty else { return .group([]) }
+        return Markup.el("div", class: "rm-note", notes.map { Markup.el("div", [.text($0)]) })
+    }
 }

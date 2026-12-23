@@ -26,6 +26,7 @@ public struct ReviewMemoDocument: Renderable {
                 HeaderSection.single(memo.header),
                 CompanySection.table(body.company),
                 FeeTableSection.tables(body.fees, arrangement: arrangement),
+                ReasonSection.notes(body.fees.notes),
                 ReasonSection.block(memo.reasons),
             ]
         case .group(let body):
@@ -33,6 +34,7 @@ public struct ReviewMemoDocument: Renderable {
             bodyNodes = [
                 HeaderSection.group(memo.header),
                 GroupSection.mainTable(body),
+                ReasonSection.notes(body.notes),
                 GroupSection.structureAndReasons(body, reasons: memo.reasons),
             ]
         }

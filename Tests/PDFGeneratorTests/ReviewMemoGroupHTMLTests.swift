@@ -95,3 +95,32 @@ private func render(_ memo: ReviewMemo) -> String { ReviewMemoDocument(memo: mem
     #expect(appearsInOrder(["收費月份", "14 個月", "　　個月", "收費月份", "14 個月", "14 個月"], in: texts))
     #expect(appearsInOrder(["157,000", "71%", "5,000", "20,000", "52,000", "142,000", "64%"], in: texts))
 }
+
+// MARK: - 表格下方註記（2026-12-23 成交折數的分母不同時）
+
+@Test func feeTableNotesArePrintedBelowTheLastFeeTable() {
+    guard case .single(let body) = ReviewMemoFixtures.scenario5.body else { Issue.record("not single"); return }
+    let fees = FeeTable(kind: body.fees.kind, serviceColumns: body.fees.serviceColumns, planNames: body.fees.planNames, sections: body.fees.sections,
+                        notes: ["立案折數以立案時的標準合計 222,000 計算"])
+    let page = render(ReviewMemo(header: ReviewMemoFixtures.scenario5.header, body: .single(.init(company: body.company, fees: fees)),
+                                 reasons: ReviewMemoFixtures.scenario5.reasons, signature: ReviewMemoFixtures.scenario5.signature))
+    let afterFees = html(page, from: "rm-fees")
+
+    #expect(html(afterFees, from: "rm-note", until: "rm-reasons").contains("立案折數以立案時的標準合計 222,000 計算"))
+    #expect(!html(page, from: "rm-company", until: "rm-fees").contains("rm-note"))
+}
+
+@Test func groupNotesArePrintedBelowTheMainTable() {
+    guard case .group(let body) = ReviewMemoFixtures.group5.body else { Issue.record("not group"); return }
+    let page = render(ReviewMemo(header: ReviewMemoFixtures.group5.header,
+                                 body: .group(GroupBody(kind: body.kind, companies: body.companies, total: body.total, revenueStructure: body.revenueStructure,
+                                                        notes: ["序1 立案折數以立案時的標準合計 222,000 計算"])),
+                                 reasons: ReviewMemoFixtures.group5.reasons, signature: ReviewMemoFixtures.group5.signature))
+
+    #expect(html(page, from: "rm-note", until: "rm-split").contains("序1 立案折數以立案時的標準合計 222,000 計算"))
+}
+
+@Test func noNotesPrintsNoNoteBlock() {
+    #expect(!render(ReviewMemoFixtures.scenario5).contains("class=\"rm-note\""))
+    #expect(!render(ReviewMemoFixtures.group5).contains("class=\"rm-note\""))
+}

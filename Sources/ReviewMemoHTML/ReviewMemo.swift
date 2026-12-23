@@ -179,12 +179,15 @@ public struct FeeTable: Equatable, Sendable {
     public let planNames: [String]
     /// 立案：[標準, 前手／目前, 實際報價]；成交：[標準, 前手／目前, 立案報價, 成交報價]。
     public let sections: [FeeSection]
+    /// 印在公費表下方的註記，一行一條（例：成交時「立案折數以立案時的標準合計 222,000 計算」）；空＝不印。
+    public let notes: [String]
 
-    public init(kind: Kind, serviceColumns: [ServiceColumn], planNames: [String], sections: [FeeSection]) {
+    public init(kind: Kind, serviceColumns: [ServiceColumn], planNames: [String], sections: [FeeSection], notes: [String] = []) {
         self.kind = kind
         self.serviceColumns = serviceColumns
         self.planNames = planNames
         self.sections = sections
+        self.notes = notes
     }
 }
 
@@ -238,12 +241,15 @@ public struct GroupBody: Equatable, Sendable {
     public let total: GroupCompanyRow?
     /// 收入結構比較；nil＝不印，送審原因改成整列寬。
     public let revenueStructure: RevenueStructure?
+    /// 印在主表下方的註記，一行一條（例：「序1 立案折數以立案時的標準合計 222,000 計算」）；空＝不印。
+    public let notes: [String]
 
-    public init(kind: FeeTable.Kind, companies: [GroupCompanyRow], total: GroupCompanyRow?, revenueStructure: RevenueStructure?) {
+    public init(kind: FeeTable.Kind, companies: [GroupCompanyRow], total: GroupCompanyRow?, revenueStructure: RevenueStructure?, notes: [String] = []) {
         self.kind = kind
         self.companies = companies
         self.total = total
         self.revenueStructure = revenueStructure
+        self.notes = notes
     }
 }
 

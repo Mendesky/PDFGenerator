@@ -30,6 +30,7 @@ enum ReviewMemoStylesheet {
     .review-memo .rm-left { text-align: left; }
     .review-memo .rm-nowrap { white-space: nowrap; }
     .review-memo tr.rm-total td, .review-memo tr.rm-total th { background: #e6e6e6; border-top: 1.2pt solid #000; }
+    .review-memo .rm-note { margin: 0 0 1.5mm 0; }
     .review-memo .rm-label { margin: 1mm 0 0.5mm 0; }
     .review-memo .rm-box { border: 0.5pt solid #000; padding: 0.5mm 1mm; min-height: 16mm; margin: 0 0 1.5mm 0; }
     .review-memo .rm-level { font-size: 16pt; }
