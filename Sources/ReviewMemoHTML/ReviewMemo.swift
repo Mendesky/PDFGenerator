@@ -67,26 +67,18 @@ public struct Header: Equatable, Sendable {
     public let appliedOn: String
     /// 「第二級審核」或「第一級審核」。
     public let reviewLevel: String
-    /// 判定簡稱；只有單家印在抬頭（集團印在主表）。
-    public let verdict: String
     /// 核決人員，例「分所CPA／協理」。
     public let approver: String
-    /// 「立案審核」或「成交審核」。
-    public let reviewKind: String
-    /// 送審編號，例「3F9A2C1E」。
-    public let submissionCode: String
 
-    public init(subject: Subject, firm: String, applicant: String, appliedOn: String, reviewLevel: String,
-                verdict: String, approver: String, reviewKind: String, submissionCode: String) {
+    // 2026-12-23 使用者：抬頭不印送審編號、審核類型；單家抬頭不印判定（集團立案版的判定在主表）。
+
+    public init(subject: Subject, firm: String, applicant: String, appliedOn: String, reviewLevel: String, approver: String) {
         self.subject = subject
         self.firm = firm
         self.applicant = applicant
         self.appliedOn = appliedOn
         self.reviewLevel = reviewLevel
-        self.verdict = verdict
         self.approver = approver
-        self.reviewKind = reviewKind
-        self.submissionCode = submissionCode
     }
 }
 
@@ -285,11 +277,12 @@ public struct GroupCompanyRow: Equatable, Sendable {
     public let revenueChange: Cell
     public let standardTotal: Cell
     public let quotes: [Quote]
-    public let verdict: String
+    /// 判定簡稱；只有立案版印（成交版不印判定欄，2026-12-23 使用者），成交版給 nil。
+    public let verdict: String?
     public let reviewLevel: String
 
     public init(sequence: String, name: String, industry: String, filing: String, years: [YearRow], revenueChange: Cell,
-                standardTotal: Cell, quotes: [Quote], verdict: String, reviewLevel: String) {
+                standardTotal: Cell, quotes: [Quote], verdict: String?, reviewLevel: String) {
         self.sequence = sequence
         self.name = name
         self.industry = industry

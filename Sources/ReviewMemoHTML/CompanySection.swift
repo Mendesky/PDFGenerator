@@ -11,7 +11,7 @@ enum CompanySection {
         let span = max(company.years.count, 1)
         let header = Markup.el("thead", [
             Markup.el("tr", [
-                Markup.th("公司名稱", rowspan: 2), Markup.th("行業別\n申報/帳務", rowspan: 2), Markup.th("年度", rowspan: 2),
+                Markup.th("公司名稱", rowspan: 2), Markup.th("行業別\n申報/有無成本", rowspan: 2), Markup.th("年度", rowspan: 2),
                 Markup.th("營收", rowspan: 2), Markup.th("營收\n變動", rowspan: 2), Markup.th(company.capitalLabel, rowspan: 2),
                 Markup.th(company.capitalChangeLabel, rowspan: 2), Markup.th("憑證量（依 401，張）期間：　月～　月", colspan: 6),
             ]),

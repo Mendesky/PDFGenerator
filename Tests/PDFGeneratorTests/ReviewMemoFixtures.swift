@@ -5,9 +5,8 @@ import Foundation
 enum ReviewMemoFixtures {
 
     static func header(subject: Header.Subject = .company(establishmentStatus: "已設立"), level: String = "第二級審核",
-                       verdict: String = "低於底價", approver: String = "分所CPA／協理", kind: String = "立案審核") -> Header {
-        Header(subject: subject, firm: "台北所", applicant: "王小明", appliedOn: "115/12/10", reviewLevel: level,
-               verdict: verdict, approver: approver, reviewKind: kind, submissionCode: "7B41D09A")
+                       approver: String = "分所CPA／協理") -> Header {
+        Header(subject: subject, firm: "台北所", applicant: "王小明", appliedOn: "115/12/10", reviewLevel: level, approver: approver)
     }
 
     static let establishedCompany = CompanyTable(
@@ -42,7 +41,7 @@ enum ReviewMemoFixtures {
 
     /// 情境 2：已設立、記帳稅簽財簽整理費、記帳＋稅簽合報。
     static let scenario2 = ReviewMemo(
-        header: header(verdict: "低於底價等"),
+        header: header(),
         body: .single(.init(
             company: establishedCompany,
             fees: FeeTable(kind: .opening, serviceColumns: [.accounting, .taxAudit, .financialAudit, .reformFee], planNames: ["標準規劃"], sections: [
@@ -87,7 +86,7 @@ enum ReviewMemoFixtures {
 
     /// 情境 6：有整理費加 6 位數 → 實際報價換到下一排。
     static let scenario6 = ReviewMemo(
-        header: header(verdict: "低於底價等"),
+        header: header(),
         body: .single(.init(
             company: establishedCompany,
             fees: FeeTable(kind: .opening, serviceColumns: [.accounting, .taxAudit, .financialAudit, .reformFee], planNames: ["標準規劃"], sections: [
@@ -102,7 +101,7 @@ enum ReviewMemoFixtures {
 
     /// 情境 5：單家成交、成交價低於立案。
     static let scenario5 = ReviewMemo(
-        header: header(verdict: "成交降價", kind: "成交審核"),
+        header: header(),
         body: .single(.init(
             company: establishedCompany,
             fees: FeeTable(kind: .dealClose, serviceColumns: [.accounting, .taxAudit, .financialAudit], planNames: ["標準規劃"], sections: [
@@ -121,7 +120,7 @@ enum ReviewMemoFixtures {
                              standard: String, quotes: [(String, String)], level: String = "第二級") -> GroupCompanyRow {
         GroupCompanyRow(sequence: sequence, name: name, industry: "製造業", filing: "查帳/有成本", years: years, revenueChange: change,
                         standardTotal: .text(standard), quotes: quotes.map { .init(total: .text($0.0), ratio: .text($0.1)) },
-                        verdict: "低於底價", reviewLevel: level)
+                        verdict: quotes.count > 1 ? nil : "低於底價", reviewLevel: level)   // 成交版（兩組報價）不印判定欄
     }
 
     static let twoYears: [GroupCompanyRow.YearRow] = [.init(year: "114", revenue: .text("18,000,000")), .init(year: "115預估", revenue: .text("20,000,000"))]
@@ -173,7 +172,7 @@ enum ReviewMemoFixtures {
 
     /// 集團情境 5：成交。
     static let group5 = ReviewMemo(
-        header: header(subject: .group(name: "宏遠精密股份有限公司等（2 家公司）"), verdict: "成交降價", kind: "成交審核"),
+        header: header(subject: .group(name: "宏遠精密股份有限公司等（2 家公司）")),
         body: .group(GroupBody(
             kind: .dealClose,
             companies: [
@@ -239,7 +238,7 @@ enum ReviewMemoFixtures {
             .init(services: [.text("66,000"), .notApplicable, .notApplicable, .text("299,999")], total: .text("1,223,999"), ratio: .text("23%")),
         ]
         return ReviewMemo(
-            header: header(level: "第一級審核", verdict: "低於底價等", approver: "所長／副所長"),
+            header: header(level: "第一級審核", approver: "所長／副所長"),
             body: .single(.init(company: establishedCompany, fees: FeeTable(kind: .opening, serviceColumns: columns,
                 planNames: ["115 年度標準規劃（含分支機構）", "116 年度規劃", "117 年度規劃"], sections: [
                     .init(title: "標準公費", rows: [standardRow, standardRow, standardRow], totals: .init(total: .text("15,804,102"), ratio: nil),
@@ -268,8 +267,7 @@ enum ReviewMemoFixtures {
             (1...plansPerCompany).map { plan in "序\(company) \(plan) 年度規劃：規劃報價低於最低標準；整理費低於標準；分支機構收費低於標準價格" }
         }
         return ReviewMemo(
-            header: header(subject: .group(name: "\(longName)1等（\(companyCount) 家公司）"), level: "第一級審核", approver: "所長／副所長",
-                           kind: kind == .dealClose ? "成交審核" : "立案審核"),
+            header: header(subject: .group(name: "\(longName)1等（\(companyCount) 家公司）"), level: "第一級審核", approver: "所長／副所長"),
             body: .group(GroupBody(kind: kind, companies: companies, total: nil, revenueStructure: nil)),
             reasons: reasons,
             signature: .init(secondLevel: .systemApproved(name: "林小華", note: "長期配合客戶", date: "115 年 12 月 11 日"), includesFirstLevel: true))

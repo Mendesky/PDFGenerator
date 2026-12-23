@@ -13,7 +13,7 @@ private func render(_ memo: ReviewMemo) -> String { ReviewMemoDocument(memo: mem
 
     #expect(texts == [
         "集團", "晨光貿易股份有限公司等（2 家公司）", "所別", "台北所", "申請人", "王小明", "申請日期", "115/12/10", "適用年度", "　年",
-        "本案審核層級", "第二級審核", "核決人員", "分所CPA／協理", "審核類型", "立案審核", "送審編號", "7B41D09A",
+        "本案審核層級", "第二級審核", "核決人員", "分所CPA／協理",
     ])
     #expect(ReviewMemoStylesheet.css.contains(".review-memo .rm-level { font-size: 16pt; }"))
 }
@@ -23,7 +23,7 @@ private func render(_ memo: ReviewMemo) -> String { ReviewMemoDocument(memo: mem
 @Test func groupMainTableColumnsForOpening() {
     let texts = cellTexts(html(render(ReviewMemoFixtures.group2), from: "rm-group", until: "rm-reasons"))
 
-    #expect(appearsInOrder(["序", "公司名稱", "行業別\n申報/帳務", "年度", "營收", "營收\n變動", "全年標準\n公費", "前手或目前\n全年公費",
+    #expect(appearsInOrder(["序", "公司名稱", "行業別\n申報/有無成本", "年度", "營收", "營收\n變動", "全年標準\n公費", "前手或目前\n全年公費",
                             "前手\n折數", "報價後\n全年公費", "報價\n折數", "調整增減\n金額", "判定", "審核\n層級"], in: texts))
 }
 
@@ -70,9 +70,12 @@ private func render(_ memo: ReviewMemo) -> String { ReviewMemoDocument(memo: mem
     let page = render(ReviewMemoFixtures.group5)
     let texts = cellTexts(html(page, from: "rm-group", until: "rm-structure"))
 
-    #expect(appearsInOrder(["全年標準\n公費", "前手或目前\n公費", "前手\n折數", "立案全年\n公費", "立案\n折數", "成交全年\n公費", "成交\n折數", "判定", "審核\n層級"], in: texts))
+    #expect(appearsInOrder(["全年標準\n公費", "前手或目前\n公費", "前手\n折數", "立案全年\n公費", "立案\n折數", "成交全年\n公費", "成交\n折數", "審核\n層級"], in: texts))
     #expect(!texts.contains("調整增減\n金額"))
-    #expect(appearsInOrder(["222,000", "", "", "157,000", "71%", "142,000", "64%", "低於底價"], in: texts))
+    // 成交版不印判定欄（2026-12-23 使用者）
+    #expect(!texts.contains("判定"))
+    #expect(!texts.contains("低於底價"))
+    #expect(appearsInOrder(["222,000", "", "", "157,000", "71%", "142,000", "64%", "第二級"], in: texts))
 }
 
 @Test func groupDealCloseStructureHasOpenedAndDealColumnsAndAWideFirstColumn() {

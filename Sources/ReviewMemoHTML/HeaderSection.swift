@@ -16,17 +16,21 @@ enum HeaderSection {
         case .company(let establishmentStatus): status = establishmentStatus
         case .group(let name): status = name
         }
-        let rows = [
-            [("設立狀態", status), ("所別", header.firm), ("申請人", header.applicant), ("申請日期", header.appliedOn), ("適用年度", applicableYearPlaceholder)],
-            [("審核層級", header.reviewLevel), ("判定", header.verdict), ("核決人員", header.approver), ("審核類型", header.reviewKind), ("送審編號", header.submissionCode)],
-        ]
-        let labelMM = 22.0
-        let valueMM = (FeeTableLayout.contentWidthMM - 5 * labelMM) / 5
+        // 兩列對齊（2026-12-23）：第一列四組；第二列三組，適用年度的內容格往右延伸補齊寬度
+        let labelMM = 24.0
+        let valueMM = (FeeTableLayout.contentWidthMM - 4 * labelMM) / 4
         return Markup.el("table", class: "rm-header", [
-            Markup.colgroup(Array(repeating: [labelMM, valueMM], count: 5).flatMap { $0 }),
-            Markup.el("tbody", rows.map { pairs in
-                Markup.el("tr", pairs.flatMap { [Markup.th($0.0), Markup.td($0.1)] })
-            }),
+            Markup.colgroup(Array(repeating: [labelMM, valueMM], count: 4).flatMap { $0 }),
+            Markup.el("tbody", [
+                Markup.el("tr", [
+                    Markup.th("設立狀態"), Markup.td(status), Markup.th("所別"), Markup.td(header.firm),
+                    Markup.th("申請人"), Markup.td(header.applicant), Markup.th("申請日期"), Markup.td(header.appliedOn),
+                ]),
+                Markup.el("tr", [
+                    Markup.th("審核層級"), Markup.td(header.reviewLevel), Markup.th("核決人員"), Markup.td(header.approver),
+                    Markup.th("適用年度"), Markup.td(applicableYearPlaceholder, colspan: 3),
+                ]),
+            ]),
         ])
     }
 
@@ -45,12 +49,10 @@ enum HeaderSection {
             ])]),
         ])
         let second = Markup.el("table", class: "rm-header", [
-            Markup.colgroup([34, 30, 24, 88, 24, 30, 24, 33]),
+            Markup.colgroup([34, 40, 24, 189]),
             Markup.el("tbody", [Markup.el("tr", [
                 Markup.th("本案審核層級"), Markup.td(header.reviewLevel, class: "rm-level"),
                 Markup.th("核決人員"), Markup.td(header.approver),
-                Markup.th("審核類型"), Markup.td(header.reviewKind),
-                Markup.th("送審編號"), Markup.td(header.submissionCode),
             ])]),
         ])
         return .group([first, second])

@@ -41,13 +41,17 @@ private func occurrences(of needle: String, in text: String) -> Int {
 
 // MARK: - 抬頭（規格 4.1）
 
-@Test func singleHeaderHasTwoRowsOfFivePairsInOrder() {
-    let texts = cellTexts(html(render(ReviewMemoFixtures.scenario1), from: "rm-header", until: "rm-company"))
+@Test func singleHeaderHasFourPairsThenThreeWithoutVerdictKindOrCode() {
+    let header = html(render(ReviewMemoFixtures.scenario1), from: "rm-header", until: "rm-company")
 
-    #expect(texts == [
-        "設立狀態", "嘉威新設立", "所別", "台北所", "申請人", "王小明", "申請日期", "115/12/10", "適用年度", "　年",
-        "審核層級", "第二級審核", "判定", "低於底價", "核決人員", "分所CPA／協理", "審核類型", "立案審核", "送審編號", "7B41D09A",
+    // 2026-12-23 使用者：不印送審編號、審核類型，單家不印判定；第二列適用年度的內容格補齊寬度
+    #expect(cellTexts(header) == [
+        "設立狀態", "嘉威新設立", "所別", "台北所", "申請人", "王小明", "申請日期", "115/12/10",
+        "審核層級", "第二級審核", "核決人員", "分所CPA／協理", "適用年度", "　年",
     ])
+    #expect(header.contains("colspan=\"3\""))
+    #expect(!render(ReviewMemoFixtures.scenario1).contains("送審編號"))
+    #expect(!render(ReviewMemoFixtures.scenario1).contains("審核類型"))
 }
 
 // MARK: - 公司資料表（規格 5.1）
@@ -55,7 +59,7 @@ private func occurrences(of needle: String, in text: String) -> Int {
 @Test func establishedCompanyHasTwoYearRowsWithCapitalAndEvidenceOnFirst() {
     let texts = cellTexts(html(render(ReviewMemoFixtures.scenario2), from: "rm-company", until: "rm-fees"))
 
-    #expect(appearsInOrder(["公司名稱", "行業別\n申報/帳務", "年度", "營收", "營收\n變動", "資產總額", "資產變動"], in: texts))
+    #expect(appearsInOrder(["公司名稱", "行業別\n申報/有無成本", "年度", "營收", "營收\n變動", "資產總額", "資產變動"], in: texts))
     #expect(appearsInOrder(["銷項", "零稅率", "進項", "小計", "變動", "長投／\n投資抵減"], in: texts))
     #expect(appearsInOrder(["宏遠精密股份有限公司\n53812476", "製造業\n查帳/有成本", "114", "18,000,000", "11%", "42,000,000"], in: texts))
     #expect(appearsInOrder(["300 – 500", "115預估", "20,000,000"], in: texts))

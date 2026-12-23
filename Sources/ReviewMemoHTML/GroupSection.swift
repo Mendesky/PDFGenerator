@@ -18,13 +18,14 @@ enum GroupSection {
 
     static func mainTable(_ body: GroupBody) -> Markup.N {
         let isDealClose = body.kind == .dealClose
-        let headers: [String] = ["序", "公司名稱", "行業別\n申報/帳務", "年度", "營收", "營收\n變動", "全年標準\n公費"]
+        let headers: [String] = ["序", "公司名稱", "行業別\n申報/有無成本", "年度", "營收", "營收\n變動", "全年標準\n公費"]
             + (isDealClose
                 ? ["前手或目前\n公費", "前手\n折數", "立案全年\n公費", "立案\n折數", "成交全年\n公費", "成交\n折數"]
-                : ["前手或目前\n全年公費", "前手\n折數", "報價後\n全年公費", "報價\n折數", "調整增減\n金額"])
-            + ["判定", "審核\n層級"]
+                : ["前手或目前\n全年公費", "前手\n折數", "報價後\n全年公費", "報價\n折數", "調整增減\n金額", "判定"])
+            + ["審核\n層級"]
+        // 成交版不印判定欄（2026-12-23 使用者），讓出的寬度給公司名稱
         let widths: [Double] = isDealClose
-            ? [8, 28, 29, 20, 27, 13, 25, 20, 12, 25, 12, 25, 12, 14, 17]
+            ? [8, 42, 29, 20, 27, 13, 25, 20, 12, 25, 12, 25, 12, 17]
             : [8, 33, 29, 20, 28, 14, 26, 22, 12, 26, 12, 16, 24, 17]
 
         var rows = body.companies.flatMap { companyRows($0, isDealClose: isDealClose, isTotal: false) }
@@ -62,8 +63,11 @@ enum GroupSection {
                 for quote in company.quotes {
                     cells += [Markup.td(quote.total, rowspan: span), Markup.td(quote.ratio, rowspan: span)].compactMap { $0 }
                 }
-                if !isDealClose { cells.append(Markup.td("", rowspan: span)) }          // 調整增減金額：手寫
-                cells += [Markup.td(company.verdict, rowspan: span), Markup.td(company.reviewLevel, rowspan: span)]
+                if !isDealClose {
+                    cells.append(Markup.td("", rowspan: span))                          // 調整增減金額：手寫
+                    cells.append(Markup.td(company.verdict ?? "", rowspan: span))         // 判定：只有立案版
+                }
+                cells.append(Markup.td(company.reviewLevel, rowspan: span))
             }
             return Markup.el("tr", class: isTotal ? "rm-total" : nil, cells)
         }
