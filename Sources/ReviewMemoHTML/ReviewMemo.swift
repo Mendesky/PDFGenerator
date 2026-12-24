@@ -41,9 +41,12 @@ public enum Cell: Equatable, Sendable {
     case notApplicable
     /// 留白（要客服手寫的格子，或合計列不印的服務格）。
     case blank
-    /// 合報：一組報價含多個服務。從這一欄開始合併 `span` 欄，只印組合價；`note` 印在下一行，例「（含 CTP）」「（含財簽）」。
-    /// 金額本身不換行，`note` 可以換行。
-    case merged(amount: String, note: String?, span: Int)
+    /// 合報或帶註記的金額：從這一欄開始合併 `span` 欄，只印組合價；註記印在金額下一行。
+    /// - `billingNote`：計費方式註記「（以次）」「（年收）」，整段不換行（2026-12-23 真實案件印成「（以／次）」）；
+    ///   版面會確保欄寬放得下它（放不下就改兩排）。
+    /// - `note`：其他註記，例「（含 CTP）」「（含財簽）」，接在 `billingNote` 後面，可以換行。
+    /// 金額本身不換行。
+    case merged(amount: String, billingNote: String? = nil, note: String?, span: Int)
     /// 被前面 `merged` 合併掉的欄：不輸出 `<td>`。
     case spanned
     /// 不相鄰的合報被併入的欄：印「併入{服務名}」，例「併入記帳」。

@@ -77,6 +77,19 @@ private func openingTable(columns: [ServiceColumn], standard: [[Cell]], standard
     #expect(FeeTableLayout.arrangement(for: table) == .sideBySide)
 }
 
+@Test func billingNoteNeverWrapsSoItMustFitTheColumn() {
+    // 真實案件（2026-12-23）：記帳以次「10,000」下一行「（以次）」4em ≈ 21mm，比一排時的服務欄（約 18.7mm）寬，原本印成「（以／次）」。
+    // 計費方式註記整段不換行，所以一排放不下就改兩排。
+    let table = openingTable(
+        columns: [.accounting, .taxAudit, .financialAudit],
+        standard: [[.notApplicable, .notApplicable, .notApplicable]], standardTotals: ["－"],
+        actual: [[.merged(amount: "10,000", billingNote: "（以次）", note: nil, span: 1), .notApplicable, .notApplicable]], actualTotals: ["－"])
+
+    #expect(FeeTableLayout.arrangement(for: table) == .stacked)
+    #expect(FeeTableLayout.fits(.merged(amount: "10,000", billingNote: "（以次）", note: nil, span: 1),
+                                columnSpanWidthMM: FeeTableLayout.serviceColumnWidthMM(for: table, arrangement: .stacked)))
+}
+
 @Test func mergedCellWidthSpansItsColumns() {
     // 合報跨兩欄：6 位數放得下兩欄、放不下一欄
     let merged = openingTable(

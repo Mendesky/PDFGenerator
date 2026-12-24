@@ -113,6 +113,15 @@ func tableRowsAreNeverSplitAcrossPages() throws {
     #expect(actualTable?.contains("117年度規劃") == true)
 }
 
+/// 計費方式註記「（以次）」整段在金額下一行，不被拆成「（以／次）」（2026-12-23 真實案件）。
+@Test(.enabled(if: pythonPath != nil))
+func billingNoteIsNotSplitInThePdf() throws {
+    let report = try layoutReport(ReviewMemoFixtures.oneTimeWithoutPeriod)
+
+    #expect(report.pages.map(\.text).joined().contains("（以次）"))
+    #expect(report.crossings.isEmpty && report.overlaps.isEmpty)
+}
+
 /// 四欄簽核區的勾選列一行放得下（不折行）。
 @Test(.enabled(if: pythonPath != nil))
 func checkboxRowFitsOnOneLineInFourColumns() throws {

@@ -42,12 +42,13 @@ enum FeeTableLayout {
     }
 
     /// 一格放不放得進寬 `columnSpanWidthMM` 的欄（合報時是合併後的總寬）。
-    /// 合報只看金額那一行：金額不換行，註記可以換行。留白、被合併、「併入記帳」（中文可換行）都算放得下。
+    /// 合報看不換行的兩段：金額、計費方式註記（`billingNote`）；其他註記可以換行，不算。留白、被合併、「併入記帳」（中文可換行）都算放得下。
     static func fits(_ cell: Cell, columnSpanWidthMM: Double) -> Bool {
         let text: String
         switch cell {
         case .text(let value): text = value
-        case .merged(let amount, _, _): text = amount
+        case .merged(let amount, let billingNote, _, _):
+            text = [amount, billingNote ?? ""].max { textWidthInEm($0) < textWidthInEm($1) } ?? amount
         case .notApplicable: text = "－"
         case .blank, .spanned, .absorbed: return true
         }
@@ -101,7 +102,7 @@ enum FeeTableLayout {
 
     private static func rowFits(_ services: [Cell], serviceWidth: Double) -> Bool {
         services.allSatisfy { cell in
-            if case .merged(_, _, let span) = cell {
+            if case .merged(_, _, _, let span) = cell {
                 return fits(cell, columnSpanWidthMM: serviceWidth * Double(span))
             }
             return fits(cell, columnSpanWidthMM: serviceWidth)

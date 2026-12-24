@@ -118,6 +118,13 @@ private func occurrences(of needle: String, in text: String) -> Int {
     #expect(texts.contains("併入記帳"))
 }
 
+@Test func billingNoteIsKeptWholeOnTheLineBelowTheAmount() {
+    let fees = html(render(ReviewMemoFixtures.oneTimeWithoutPeriod), from: "rm-fees", until: "rm-reasons")
+
+    #expect(fees.contains("<span class=\"rm-nowrap\">（以次）</span>"))
+    #expect(cellTexts(fees).contains("10,000\n（以次）（含 CTP）"))
+}
+
 @Test func multiplePlansWithTotalsHaveTotalRowAndNoMonthsRowWithoutAccounting() {
     let texts = cellTexts(html(render(ReviewMemoFixtures.scenario3), from: "rm-fees", until: "rm-reasons"))
 

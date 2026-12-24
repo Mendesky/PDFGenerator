@@ -21,6 +21,20 @@ enum ReviewMemoFixtures {
         .init(services: services, total: .blank, ratio: .blank)
     }
 
+    /// 真實案件（2026-12-23 本機）：記帳以次計費沒填結束時間，系統算不出標準價與合計，合計、折數印「－」。
+    /// 「（含 CTP）」是為了測計費方式註記之後還能接其他註記。
+    static let oneTimeWithoutPeriod = ReviewMemo(
+        header: header(),
+        body: .single(.init(company: establishedCompany, fees: FeeTable(
+            kind: .opening, serviceColumns: [.accounting, .taxAudit, .financialAudit], planNames: ["規劃1"], sections: [
+                .init(title: "標準公費", rows: [.init(services: [.notApplicable, .notApplicable, .notApplicable], total: .notApplicable, ratio: nil)],
+                      totals: nil, months: .blank),
+                .init(title: "前手／目前公費", rows: [previous([.blank, .notApplicable, .notApplicable])], totals: nil, months: .text("　　個月")),
+                .init(title: "實際報價", rows: [.init(services: [.merged(amount: "10,000", billingNote: "（以次）", note: "（含 CTP）", span: 1), .notApplicable, .notApplicable],
+                                                    total: .notApplicable, ratio: .notApplicable)], totals: nil, months: .notApplicable),
+            ]))),
+        reasons: ["管理帳以次計費未填寫結束時間，無法計算標準報價"], signature: .init(secondLevel: .handwritten, includesFirstLevel: false))
+
     /// 情境 1：嘉威新設立、只有記帳。
     static let scenario1 = ReviewMemo(
         header: header(subject: .company(establishmentStatus: "嘉威新設立")),

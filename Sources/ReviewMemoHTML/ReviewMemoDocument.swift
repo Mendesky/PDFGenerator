@@ -97,9 +97,11 @@ enum Markup {
             return td("－", rowspan: rowspan)
         case .blank:
             return td("", rowspan: rowspan)
-        case .merged(let amount, let note, let span):
+        case .merged(let amount, let billingNote, let note, let span):
             var content: [N] = [el("span", class: "rm-nowrap", [.text(amount)])]
-            if let note { content += [.selfClosedElement(named: "br"), .text(note)] }
+            if billingNote != nil || note != nil { content.append(.selfClosedElement(named: "br")) }
+            if let billingNote { content.append(el("span", class: "rm-nowrap", [.text(billingNote)])) }
+            if let note { content.append(.text(note)) }
             // 合報格置中：靠右會看起來像最後一個服務的金額
             return Markup.cell("td", content, class: "rm-merged", colspan: span, rowspan: rowspan)
         case .spanned:
