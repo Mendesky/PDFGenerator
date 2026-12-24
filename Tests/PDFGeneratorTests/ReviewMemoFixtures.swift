@@ -130,11 +130,12 @@ enum ReviewMemoFixtures {
         reasons: ["成交酬金低於立案金額"],
         signature: .init(secondLevel: .handwritten, includesFirstLevel: false))
 
+    /// 集團主表一列。`verdict` 照 OC：第一個原因的簡稱，有兩個以上原因加「等」；成交版（兩組報價）不印判定欄、層級一律第二級。
     static func groupCompany(_ sequence: String, _ name: String, years: [GroupCompanyRow.YearRow], change: Cell,
-                             standard: String, quotes: [(String, String)], level: String = "第二級") -> GroupCompanyRow {
+                             standard: String, quotes: [(String, String)], level: String = "第二級", verdict: String = "低於底價") -> GroupCompanyRow {
         GroupCompanyRow(sequence: sequence, name: name, industry: "製造業", filing: "查帳/有成本", years: years, revenueChange: change,
                         standardTotal: .text(standard), quotes: quotes.map { .init(total: .text($0.0), ratio: .text($0.1)) },
-                        verdict: quotes.count > 1 ? nil : "低於底價", reviewLevel: level)   // 成交版（兩組報價）不印判定欄
+                        verdict: quotes.count > 1 ? nil : verdict, reviewLevel: level)
     }
 
     static let twoYears: [GroupCompanyRow.YearRow] = [.init(year: "114", revenue: .text("18,000,000")), .init(year: "115預估", revenue: .text("20,000,000"))]
@@ -145,12 +146,12 @@ enum ReviewMemoFixtures {
         body: .group(GroupBody(
             kind: .opening,
             companies: [
-                groupCompany("1", "宏遠精密股份有限公司", years: twoYears, change: .text("11%"), standard: "234,000", quotes: [("163,800", "70%")]),
+                groupCompany("1", "宏遠精密股份有限公司", years: twoYears, change: .text("11%"), standard: "234,000", quotes: [("163,800", "70%")], verdict: "低於底價等"),
                 groupCompany("2", "宏遠投資股份有限公司", years: [.init(year: "114", revenue: .text("9,000,000")), .init(year: "115預估", revenue: .text("9,500,000"))],
                              change: .text("6%"), standard: "155,000", quotes: [("108,500", "70%")]),
             ],
             total: groupCompany("", "合計", years: [.init(year: "114", revenue: .text("27,000,000")), .init(year: "115預估", revenue: .text("29,500,000"))],
-                                change: .text("9%"), standard: "389,000", quotes: [("272,300", "70%")]),
+                                change: .text("9%"), standard: "389,000", quotes: [("272,300", "70%")], verdict: "低於底價等"),
             revenueStructure: RevenueStructure(
                 rows: [
                     .init(label: "記帳＋扣繳＋結算(×14)", standard: .text("182,000"), quotes: [.text("127,400")]),
@@ -268,23 +269,35 @@ enum ReviewMemoFixtures {
     }()
 
     /// 集團規模化：`companyCount` 家、每家 `plansPerCompany` 個規劃，二選一方案（一個規劃一列，列數最多）。
+    /// 最壞情況：集團多家、每家多個規劃、二選一（不印合計與收入結構比較）。公司名稱用最長的已設立公司名（兩個年度列，最高）。
+    /// 照 OC 的規則（2026-12-24 使用者發現成交版印成第一級）：
+    /// - 立案：需一級審核（第二級已同意）→ 抬頭第一級、核決所長／副所長、簽核四欄；原因逐規劃「序N {規劃}：…」，判定三個原因 →「低於底價等」。
+    /// - 成交：一律第二級（`PricingReviewMemoComposition` 只在立案看 first）、核決分所CPA／協理、簽核三欄、第二級手寫；
+    ///   原因以公司為單位「序N：…」；不印判定欄。
     static func groupAtScale(companyCount: Int, plansPerCompany: Int, kind: FeeTable.Kind) -> ReviewMemo {
+        let isDealClose = kind == .dealClose
         let longName = "宏遠精密機械工業股份有限公司台中分公司"
-        let quotes: [(String, String)] = kind == .dealClose ? [("1,234,567", "70%"), ("1,111,111", "63%")] : [("1,234,567", "70%")]
+        let quotes: [(String, String)] = isDealClose ? [("1,234,567", "70%"), ("1,111,111", "63%")] : [("1,234,567", "70%")]
         let companies = (1...companyCount).flatMap { company in
             (1...plansPerCompany).map { plan in
-                groupCompany("\(company)", "\(longName)\(company)（嘉威新設立）／\(plan) 年度規劃", years: twoYears, change: .text("11%"),
-                             standard: "1,765,432", quotes: quotes, level: "第一級")
+                groupCompany("\(company)", "\(longName)\(company)／\(plan) 年度規劃", years: twoYears, change: .text("11%"),
+                             standard: "1,765,432", quotes: quotes, level: isDealClose ? "第二級" : "第一級", verdict: "低於底價等")
             }
         }
-        let reasons = (1...companyCount).flatMap { company in
-            (1...plansPerCompany).map { plan in "序\(company) \(plan) 年度規劃：規劃報價低於最低標準；整理費低於標準；分支機構收費低於標準價格" }
-        }
+        let reasons = isDealClose
+            ? (1...companyCount).map { company in "序\(company)：成交酬金低於立案金額；成交服務項目與立案不同" }
+            : (1...companyCount).flatMap { company in
+                (1...plansPerCompany).map { plan in "序\(company) \(plan) 年度規劃：規劃報價低於最低標準；整理費低於標準；分支機構收費低於標準價格" }
+            }
         return ReviewMemo(
-            header: header(subject: .group(name: "\(longName)1等（\(companyCount) 家公司）"), level: "第一級審核", approver: "所長／副所長"),
+            header: isDealClose
+                ? header(subject: .group(name: "\(longName)1等（\(companyCount) 家公司）"))
+                : header(subject: .group(name: "\(longName)1等（\(companyCount) 家公司）"), level: "第一級審核", approver: "所長／副所長"),
             body: .group(GroupBody(kind: kind, companies: companies, total: nil, revenueStructure: nil)),
             reasons: reasons,
-            signature: .init(secondLevel: .systemApproved(name: "林小華", note: "長期配合客戶", date: "115 年 12 月 11 日"), includesFirstLevel: true))
+            signature: isDealClose
+                ? .init(secondLevel: .handwritten, includesFirstLevel: false)
+                : .init(secondLevel: .systemApproved(name: "林小華", note: "長期配合客戶", date: "115 年 12 月 11 日"), includesFirstLevel: true))
     }
 
     static func withoutTotals(_ memo: ReviewMemo) -> ReviewMemo {
